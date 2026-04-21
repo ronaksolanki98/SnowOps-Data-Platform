@@ -1,0 +1,97 @@
+image: python:3.11
+
+options:
+  max-time: 30
+
+definitions:
+  steps:
+    - step: &validate
+        name: Validate Snowflake Change Package
+        caches:
+          - pip
+        runs-on:
+          - self.hosted
+          - pgh
+        script:
+          - python -m pip install --upgrade pip
+          - pip install schemachange snowflake-connector-python
+          - test -d migrations/common
+          - test -f scripts/run_schemachange.sh
+          - echo "Validation completed"
+
+    - step: &validate-dbt
+        name: Validate dbt Project
+        caches:
+          - pip
+        runs-on:
+          - self.hosted
+          - pgh
+        script:
+          - python -m pip install --upgrade pip
+          - pip install dbt-core dbt-snowflake
+          - test -f dbt/dbt_project.yml
+          - test -f dbt/models/sources.yml
+          - echo "dbt validation completed"
+
+    - step: &deploy-dev
+        name: Deploy to DEV
+        runs-on:
+          - self.hosted
+          - pgh
+        script:
+          - chmod +x scripts/run_schemachange.sh
+          - ./scripts/run_schemachange.sh dev
+
+    - step: &deploy-sit
+        name: Deploy to SIT
+        runs-on:
+          - self.hosted
+          - pgh
+        trigger: manual
+        script:
+          - chmod +x scripts/run_schemachange.sh
+          - ./scripts/run_schemachange.sh sit
+
+    - step: &deploy-uat
+        name: Deploy to UAT
+        runs-on:
+          - self.hosted
+          - pgh
+        trigger: manual
+        script:
+          - chmod +x scripts/run_schemachange.sh
+          - ./scripts/run_schemachange.sh uat
+
+    - step: &deploy-prod
+        name: Deploy to PROD
+        runs-on:
+          - self.hosted
+          - pgh
+        trigger: manual
+        script:
+          - chmod +x scripts/run_schemachange.sh
+          - ./scripts/run_schemachange.sh prod
+
+pipelines:
+  pull-requests:
+    "**":
+      - step: *validate
+      - step: *validate-dbt
+
+  branches:
+    dev:
+      - step: *validate
+      - step: *validate-dbt
+      - step: *deploy-dev
+    sit:
+      - step: *validate
+      - step: *validate-dbt
+      - step: *deploy-sit
+    uat:
+      - step: *validate
+      - step: *validate-dbt
+      - step: *deploy-uat
+    main:
+      - step: *validate
+      - step: *validate-dbt
+      - step: *deploy-prod

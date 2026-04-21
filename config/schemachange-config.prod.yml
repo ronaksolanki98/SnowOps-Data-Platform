@@ -1,0 +1,15 @@
+config-version: 1
+
+root-folder: migrations/common
+modules-folder: migrations/prod
+snowflake-account: ${SNOWFLAKE_ACCOUNT}
+snowflake-user: ${SNOWFLAKE_USER}
+snowflake-password: ${SNOWFLAKE_PASSWORD}
+snowflake-role: ${SNOWFLAKE_ROLE}
+snowflake-warehouse: ${SNOWFLAKE_WAREHOUSE}
+snowflake-database: DATA_PLATFORM_PROD
+snowflake-schema: CHANGE_LOG
+change-history-table: SCHEMACHANGE_HISTORY
+create-change-history-table: true
+autocommit: false
+verbose: true

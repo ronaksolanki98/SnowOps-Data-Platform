@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: silver_customer_transactions
+    description: Cleaned customer transaction records prepared for curated reporting.
+    columns:
+      - name: transaction_id
+        tests:
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: transaction_date
+        tests:
+          - not_null
+      - name: amount
+        tests:
+          - not_null

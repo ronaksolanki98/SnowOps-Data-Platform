@@ -1,0 +1,22 @@
+name: data_devops_platform
+version: 1.0.0
+config-version: 2
+
+profile: data_devops_platform
+
+model-paths:
+  - models
+
+target-path: target
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  data_devops_platform:
+    bronze:
+      +materialized: view
+    silver:
+      +materialized: table
+    gold:
+      +materialized: view
